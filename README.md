@@ -1,4 +1,6 @@
 # GammaAI — AI Presentation Builder
+<img width="1912" height="961" alt="image" src="https://github.com/user-attachments/assets/b50f8ec2-4dbb-4c60-bad3-d34fcaa98238" />
+
 
 A full-stack web app that generates beautiful presentations using **Groq's ultra-fast LLaMA 3.3** model.
 
