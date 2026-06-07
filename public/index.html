@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GammaAI — AI Presentation Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #7C3AED;
+      --brand-light: #EDE9FE;
+      --brand-mid: #A78BFA;
+      --surface: #ffffff;
+      --surface-2: #F8F7FF;
+      --surface-3: #F1F0F9;
+      --border: rgba(124,58,237,0.12);
+      --border-soft: rgba(0,0,0,0.06);
+      --text: #0F0A1E;
+      --text-2: #4B4468;
+      --text-3: #9388AD;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(124,58,237,0.08);
+      --shadow-lg: 0 12px 48px rgba(124,58,237,0.14);
+    }
+
+    html { font-family: 'DM Sans', sans-serif; background: var(--surface-2); color: var(--text); font-size: 15px; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* NAV */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+      background: rgba(255,255,255,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--brand); display: flex; align-items: center; justify-content: center;
+      color: #fff; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px;
+    }
+    .nav-logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); }
+    .nav-logo-sub { font-size: 11px; color: var(--text-3); font-weight: 400; margin-left: 2px; }
+    .nav-badge {
+      background: var(--brand-light); color: var(--brand);
+      font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* MAIN LAYOUT */
+    main { flex: 1; display: flex; height: calc(100vh - 60px); }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 300px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border-soft);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-inner { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .form-section { display: flex; flex-direction: column; gap: 0.75rem; }
+    .form-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.8px; }
+
+    .topic-input {
+      width: 100%; padding: 11px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+      border: 1.5px solid var(--border-soft); border-radius: var(--radius-sm);
+      background: var(--surface-2); color: var(--text);
+      outline: none; resize: none; line-height: 1.5;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .topic-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: #fff; }
+    .topic-input::placeholder { color: var(--text-3); }
+
+    .select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    select {
+      width: 100%; padding: 9px 10px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+      border: 1.5px solid var(--border-soft); border-radius: var(--radius-sm);
+      background: var(--surface-2); color: var(--text); outline: none; cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    select:focus { border-color: var(--brand); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .theme-btn {
+      padding: 8px 6px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-soft);
+      cursor: pointer; background: var(--surface-2); font-size: 11px; font-weight: 500;
+      color: var(--text-2); text-align: center; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .theme-btn .theme-swatch { width: 28px; height: 16px; border-radius: 4px; }
+    .theme-btn.active { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+    .theme-btn:hover:not(.active) { border-color: rgba(124,58,237,0.3); }
+
+    .gen-btn {
+      width: 100%; padding: 13px; border: none; border-radius: var(--radius-sm);
+      background: var(--brand); color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.15s, transform 0.1s; letter-spacing: 0.2px;
+    }
+    .gen-btn:hover { opacity: 0.88; }
+    .gen-btn:active { transform: scale(0.98); }
+    .gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .status-bar {
+      padding: 10px 14px; font-size: 12px;
+      border-top: 1px solid var(--border-soft); min-height: 42px;
+      display: flex; align-items: center; gap: 8px; color: var(--text-2);
+    }
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(124,58,237,0.2); border-top-color: var(--brand);
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status-error { color: #DC2626; }
+    .status-success { color: #059669; }
+
+    /* SLIDES PANEL */
+    .slides-panel {
+      flex: 1; display: flex; overflow: hidden;
+      background: var(--surface-3);
+    }
+
+    /* THUMBS */
+    .thumbs-col {
+      width: 110px; flex-shrink: 0;
+      background: var(--surface); border-right: 1px solid var(--border-soft);
+      overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .thumb-item { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .thumb-card {
+      width: 94px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden;
+      border: 2px solid transparent; transition: border-color 0.15s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center; padding: 6px;
+    }
+    .thumb-card:hover { transform: scale(1.03); }
+    .thumb-card.active { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+    .thumb-num { font-size: 10px; color: var(--text-3); }
+    .thumb-text { font-size: 7px; font-weight: 600; text-align: center; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+
+    /* MAIN CANVAS AREA */
+    .canvas-area {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .canvas-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; }
+    .toolbar-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; color: var(--text); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-arrows { display: flex; align-items: center; gap: 6px; }
+    .arrow-btn {
+      width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border-soft);
+      background: var(--surface-2); color: var(--text); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: background 0.1s;
+    }
+    .arrow-btn:hover:not(:disabled) { background: var(--brand-light); color: var(--brand); }
+    .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .slide-counter { font-size: 12px; color: var(--text-3); min-width: 44px; text-align: center; }
+
+    .toolbar-right { display: flex; gap: 8px; }
+    .tool-btn {
+      padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border-soft);
+      background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .tool-btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .tool-btn.primary:hover { opacity: 0.85; }
+
+    .slide-viewport { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; overflow: auto; }
+
+    /* SLIDE CARD */
+    .slide-card {
+      width: 100%; max-width: 720px; aspect-ratio: 16/9;
+      border-radius: 16px; overflow: hidden; position: relative;
+      box-shadow: var(--shadow-lg); flex-shrink: 0;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    /* THEMES */
+    .slide-card.theme-light { background: #ffffff; }
+    .slide-card.theme-dark { background: #0F0A1E; }
+    .slide-card.theme-gradient { background: linear-gradient(135deg, #4F1C8C 0%, #7C3AED 50%, #A855F7 100%); }
+    .slide-card.theme-minimal { background: #FAFAF8; border: 1px solid rgba(0,0,0,0.05); }
+    .slide-card.theme-ocean { background: linear-gradient(135deg, #0C1445 0%, #1E3A8A 60%, #1D4ED8 100%); }
+    .slide-card.theme-forest { background: linear-gradient(135deg, #052e16 0%, #166534 60%, #15803D 100%); }
+
+    .slide-inner { padding: 52px 60px; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+    .slide-tag-label {
+      position: absolute; top: 16px; left: 20px; font-size: 9px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.4;
+    }
+    .slide-card.theme-light .slide-tag-label,
+    .slide-card.theme-minimal .slide-card .slide-tag-label { color: #0F0A1E; }
+    .slide-card.theme-dark .slide-tag-label,
+    .slide-card.theme-gradient .slide-tag-label,
+    .slide-card.theme-ocean .slide-tag-label,
+    .slide-card.theme-forest .slide-tag-label { color: #fff; }
+
+    .slide-num {
+      position: absolute; bottom: 14px; right: 20px; font-size: 10px; opacity: 0.3; font-weight: 500;
+    }
+
+    /* TEXT COLORS BY THEME */
+    .theme-light .s-title, .theme-minimal .s-title { color: #0F0A1E; }
+    .theme-dark .s-title, .theme-gradient .s-title, .theme-ocean .s-title, .theme-forest .s-title { color: #ffffff; }
+    .theme-light .s-body, .theme-minimal .s-body { color: #4B4468; }
+    .theme-dark .s-body, .theme-gradient .s-body, .theme-ocean .s-body, .theme-forest .s-body { color: rgba(255,255,255,0.75); }
+    .theme-light .s-muted, .theme-minimal .s-muted { color: #9388AD; }
+    .theme-dark .s-muted, .theme-gradient .s-muted, .theme-ocean .s-muted, .theme-forest .s-muted { color: rgba(255,255,255,0.5); }
+
+    .s-title { font-family: 'Syne', sans-serif; font-weight: 700; line-height: 1.15; }
+    .s-body { font-size: 13px; line-height: 1.65; }
+
+    /* TITLE SLIDE */
+    .slide-type-title .s-title { font-size: 34px; margin-bottom: 14px; }
+    .slide-type-title .s-body { font-size: 15px; }
+    .title-accent {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.5px; margin-bottom: 16px;
+    }
+    .theme-light .title-accent, .theme-minimal .title-accent { background: rgba(124,58,237,0.1); color: var(--brand); }
+    .theme-dark .title-accent, .theme-gradient .title-accent, .theme-ocean .title-accent, .theme-forest .title-accent { background: rgba(255,255,255,0.15); color: #fff; }
+    .title-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* BULLETS SLIDE */
+    .slide-type-bullets .s-title { font-size: 22px; margin-bottom: 16px; }
+    .bullet-list { display: flex; flex-direction: column; gap: 8px; }
+    .bullet-item { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.5; }
+    .bullet-dot {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700;
+    }
+    .theme-light .bullet-dot, .theme-minimal .bullet-dot { background: var(--brand-light); color: var(--brand); }
+    .theme-dark .bullet-dot, .theme-gradient .bullet-dot, .theme-ocean .bullet-dot, .theme-forest .bullet-dot { background: rgba(255,255,255,0.15); color: #fff; }
+
+    /* STATEMENT SLIDE */
+    .slide-type-statement .s-title { font-size: 26px; margin-bottom: 18px; line-height: 1.2; }
+    .statement-line {
+      width: 48px; height: 4px; border-radius: 2px; margin-bottom: 20px;
+    }
+    .theme-light .statement-line, .theme-minimal .statement-line { background: var(--brand); }
+    .theme-dark .statement-line, .theme-gradient .statement-line, .theme-ocean .statement-line, .theme-forest .statement-line { background: rgba(255,255,255,0.5); }
+
+    /* TWO COL SLIDE */
+    .slide-type-twoCol .s-title { font-size: 20px; margin-bottom: 18px; }
+    .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .col-box { padding: 14px 16px; border-radius: 10px; }
+    .theme-light .col-box, .theme-minimal .col-box { background: rgba(124,58,237,0.06); }
+    .theme-dark .col-box, .theme-gradient .col-box, .theme-ocean .col-box, .theme-forest .col-box { background: rgba(255,255,255,0.1); }
+    .col-heading { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .theme-light .col-heading, .theme-minimal .col-heading { color: var(--brand); }
+    .theme-dark .col-heading, .theme-gradient .col-heading, .theme-ocean .col-heading, .theme-forest .col-heading { color: rgba(255,255,255,0.6); }
+    .col-point { font-size: 11.5px; line-height: 1.5; padding: 4px 0; border-bottom: 1px solid; }
+    .theme-light .col-point, .theme-minimal .col-point { border-color: rgba(0,0,0,0.06); color: #4B4468; }
+    .theme-dark .col-point, .theme-gradient .col-point, .theme-ocean .col-point, .theme-forest .col-point { border-color: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); }
+    .col-point:last-child { border-bottom: none; }
+
+    /* STATS SLIDE */
+    .slide-type-stats .s-title { font-size: 20px; margin-bottom: 20px; }
+    .stats-grid { display: flex; gap: 16px; }
+    .stat-box { flex: 1; padding: 16px; border-radius: 10px; text-align: center; }
+    .theme-light .stat-box, .theme-minimal .stat-box { background: rgba(124,58,237,0.06); }
+    .theme-dark .stat-box, .theme-gradient .stat-box, .theme-ocean .stat-box, .theme-forest .stat-box { background: rgba(255,255,255,0.1); }
+    .stat-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; line-height: 1; margin-bottom: 6px; }
+    .theme-light .stat-value, .theme-minimal .stat-value { color: var(--brand); }
+    .theme-dark .stat-value, .theme-gradient .stat-value, .theme-ocean .stat-value, .theme-forest .stat-value { color: #fff; }
+    .stat-label { font-size: 11px; line-height: 1.3; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 3rem; text-align: center;
+    }
+    .empty-icon { width: 64px; height: 64px; border-radius: 18px; background: var(--brand-light); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+    .empty-sub { font-size: 14px; color: var(--text-3); max-width: 320px; line-height: 1.6; }
+
+    /* EXPAND MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,10,30,0.5); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 2rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 580px; width: 100%;
+      box-shadow: var(--shadow-lg); overflow: hidden; display: flex; flex-direction: column; max-height: 80vh;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+    .modal-head-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--text); }
+    .modal-close {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--surface-3); color: var(--text-2); cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .modal-content { font-size: 14px; line-height: 1.8; color: var(--text-2); white-space: pre-wrap; }
+    .modal-loading { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 13px; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.2); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">G</div>
+    <span class="nav-logo-text">GammaAI</span>
+  </a>
+  <span class="nav-badge">⚡ Powered by Groq</span>
+</nav>
+
+<main>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="form-section">
+        <label class="form-label">Topic or outline</label>
+        <textarea class="topic-input" id="topicInput" rows="4" placeholder="e.g. The Future of Renewable Energy, How to raise a Series A, Machine Learning for Beginners..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Options</label>
+        <div class="select-row">
+          <select id="slideCount">
+            <option value="5">5 slides</option>
+            <option value="7" selected>7 slides</option>
+            <option value="10">10 slides</option>
+            <option value="12">12 slides</option>
+          </select>
+          <select id="slideStyle">
+            <option value="professional">Professional</option>
+            <option value="creative">Creative</option>
+            <option value="academic">Academic</option>
+            <option value="startup pitch">Startup pitch</option>
+          </select>
+        </div>
+        <select id="audience">
+          <option value="general">General audience</option>
+          <option value="executive">Executive / C-suite</option>
+          <option value="technical">Technical / Engineers</option>
+          <option value="investors">Investors</option>
+          <option value="students">Students</option>
+        </select>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Theme</label>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-btn active" data-theme="light">
+            <div class="theme-swatch" style="background:#fff;border:1.5px solid #e5e5e5;"></div>
+            Light
+          </button>
+          <button class="theme-btn" data-theme="dark">
+            <div class="theme-swatch" style="background:#0F0A1E;"></div>
+            Dark
+          </button>
+          <button class="theme-btn" data-theme="gradient">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#4F1C8C,#A855F7);"></div>
+            Gradient
+          </button>
+          <button class="theme-btn" data-theme="minimal">
+            <div class="theme-swatch" style="background:#FAFAF8;border:1.5px solid #e5e5e5;"></div>
+            Minimal
+          </button>
+          <button class="theme-btn" data-theme="ocean">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0C1445,#1D4ED8);"></div>
+            Ocean
+          </button>
+          <button class="theme-btn" data-theme="forest">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#052e16,#15803D);"></div>
+            Forest
+          </button>
+        </div>
+      </div>
+
+      <button class="gen-btn" id="genBtn" onclick="generate()">
+        ✦ Generate Presentation
+      </button>
+    </div>
+
+    <div class="status-bar" id="statusBar"></div>
+  </aside>
+
+  <!-- SLIDES PANEL -->
+  <div class="slides-panel" id="slidesPanel">
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">Create your presentation</div>
+      <div class="empty-sub">Enter a topic on the left and click Generate. GammaAI will craft a full deck using Groq's lightning-fast AI.</div>
+    </div>
+
+    <!-- THUMBS + CANVAS (hidden until generated) -->
+    <div class="thumbs-col" id="thumbsCol" style="display:none;"></div>
+
+    <div class="canvas-area" id="canvasArea" style="display:none;">
+      <div class="canvas-toolbar">
+        <div class="toolbar-left">
+          <span class="toolbar-title" id="deckTitleLabel">Presentation</span>
+        </div>
+        <div class="nav-arrows">
+          <button class="arrow-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>&#8592;</button>
+          <span class="slide-counter" id="slideCounter">1 / 7</span>
+          <button class="arrow-btn" id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="tool-btn" onclick="copySlide()">⧉ Copy</button>
+          <button class="tool-btn" onclick="openExpand()">↗ Expand</button>
+          <button class="tool-btn" onclick="exportAll()">⬇ Export</button>
+        </div>
+      </div>
+      <div class="slide-viewport">
+        <div class="slide-card" id="slideCard"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- EXPAND MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-head-title" id="modalTitle">Slide deep-dive</span>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let slides = [];
+  let currentIdx = 0;
+  let activeTheme = 'light';
+  let presentationTitle = '';
+  let presentationTopic = '';
+
+  // Theme selector
+  document.getElementById('themeGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.theme-btn');
+    if (!btn) return;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTheme = btn.dataset.theme;
+    if (slides.length) { renderSlide(currentIdx); renderThumbs(); }
+  });
+
+  async function generate() {
+    const topic = document.getElementById('topicInput').value.trim();
+    if (!topic) { setStatus('error', 'Please enter a topic first.'); return; }
+
+    const btn = document.getElementById('genBtn');
+    btn.disabled = true;
+    setStatus('loading', 'Generating with Groq LLaMA 3.3...');
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('thumbsCol').style.display = 'none';
+    document.getElementById('canvasArea').style.display = 'none';
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic,
+          slideCount: parseInt(document.getElementById('slideCount').value),
+          style: document.getElementById('slideStyle').value,
+          audience: document.getElementById('audience').value,
+        })
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'Generation failed');
+
+      slides = json.data.slides;
+      presentationTitle = json.data.title || topic;
+      presentationTopic = topic;
+      currentIdx = 0;
+
+      document.getElementById('deckTitleLabel').textContent = presentationTitle;
+      document.getElementById('thumbsCol').style.display = 'flex';
+      document.getElementById('canvasArea').style.display = 'flex';
+
+      renderThumbs();
+      renderSlide(0);
+      setStatus('success', `✓ ${slides.length} slides ready`);
+    } catch (err) {
+      setStatus('error', err.message);
+      document.getElementById('emptyState').style.display = 'flex';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderThumbs() {
+    const col = document.getElementById('thumbsCol');
+    col.innerHTML = '';
+    slides.forEach((s, i) => {
+      const item = document.createElement('div');
+      item.className = 'thumb-item';
+      const bg = thumbBg(activeTheme);
+      const tc = thumbTextColor(activeTheme);
+      item.innerHTML = `
+        <div class="thumb-card ${i === currentIdx ? 'active' : ''}" style="background:${bg}" onclick="gotoSlide(${i})">
+          <div class="thumb-text" style="color:${tc}">${s.title || ''}</div>
+        </div>
+        <span class="thumb-num">${i + 1}</span>
+      `;
+      col.appendChild(item);
+    });
+  }
+
+  function thumbBg(t) {
+    return { light:'#ffffff', dark:'#0F0A1E', gradient:'#6D28D9', minimal:'#FAFAF8', ocean:'#1E3A8A', forest:'#166534' }[t] || '#fff';
+  }
+  function thumbTextColor(t) {
+    return ['dark','gradient','ocean','forest'].includes(t) ? 'rgba(255,255,255,0.85)' : '#0F0A1E';
+  }
+
+  function renderSlide(idx) {
+    const s = slides[idx];
+    if (!s) return;
+    const card = document.getElementById('slideCard');
+    card.className = `slide-card theme-${activeTheme} slide-type-${s.type}`;
+    const isDark = ['dark','gradient','ocean','forest'].includes(activeTheme);
+    const nc = isDark ? '#fff' : '#0F0A1E';
+
+    let html = `<span class="slide-tag-label" style="color:${isDark?'#fff':'#0F0A1E'}">${s.tag || ''}</span>`;
+    html += `<span class="slide-num" style="color:${isDark?'#fff':'#0F0A1E'}">${idx + 1} / ${slides.length}</span>`;
+    html += `<div class="slide-inner">`;
+
+    if (s.type === 'title') {
+      html += `<div class="title-accent"><div class="title-dot"></div>${s.tag || 'Presentation'}</div>`;
+      html += `<div class="s-title" style="font-size:34px;margin-bottom:14px">${s.title}</div>`;
+      if (s.subtitle) html += `<div class="s-body" style="font-size:15px">${s.subtitle}</div>`;
+
+    } else if (s.type === 'bullets') {
+      html += `<div class="s-title">${s.title}</div>`;
+      if (s.bullets && s.bullets.length) {
+        html += `<div class="bullet-list">`;
+        s.bullets.forEach((b, i) => {
+          html += `<div class="bullet-item s-body"><div class="bullet-dot">${i + 1}</div><span>${b}</span></div>`;
+        });
+        html += `</div>`;
+      }
+
+    } else if (s.type === 'statement') {
+      html += `<div class="statement-line"></div>`;
+      html += `<div class="s-title">"${s.title}"</div>`;
+      if (s.body) html += `<div class="s-body" style="margin-top:16px">${s.body}</div>`;
+
+    } else if (s.type === 'twoCol') {
+      html += `<div class="s-title">${s.title}</div>`;
+      if (s.left && s.right) {
+        html += `<div class="two-col-grid">`;
+        html += `<div class="col-box"><div class="col-heading">${s.left.heading}</div>`;
+        (s.left.points || []).forEach(p => { html += `<div class="col-point s-body">${p}</div>`; });
+        html += `</div>`;
+        html += `<div class="col-box"><div class="col-heading">${s.right.heading}</div>`;
+        (s.right.points || []).forEach(p => { html += `<div class="col-point s-body">${p}</div>`; });
+        html += `</div></div>`;
+      }
+
+    } else if (s.type === 'stats') {
+      html += `<div class="s-title">${s.title}</div>`;
+      if (s.stats && s.stats.length) {
+        html += `<div class="stats-grid">`;
+        s.stats.forEach(st => {
+          html += `<div class="stat-box"><div class="stat-value">${st.value}</div><div class="stat-label s-muted">${st.label}</div></div>`;
+        });
+        html += `</div>`;
+      }
+    }
+
+    html += `</div>`;
+    card.innerHTML = html;
+    updateNav();
+    document.querySelectorAll('.thumb-card').forEach((t, i) => t.classList.toggle('active', i === idx));
+  }
+
+  function changeSlide(dir) {
+    currentIdx = Math.max(0, Math.min(slides.length - 1, currentIdx + dir));
+    renderSlide(currentIdx);
+  }
+
+  function gotoSlide(idx) {
+    currentIdx = idx;
+    renderSlide(idx);
+    renderThumbs();
+  }
+
+  function updateNav() {
+    document.getElementById('prevBtn').disabled = currentIdx === 0;
+    document.getElementById('nextBtn').disabled = currentIdx === slides.length - 1;
+    document.getElementById('slideCounter').textContent = `${currentIdx + 1} / ${slides.length}`;
+  }
+
+  function setStatus(type, msg) {
+    const el = document.getElementById('statusBar');
+    const spinnerHtml = type === 'loading' ? `<div class="spinner"></div>` : '';
+    const cls = type === 'error' ? 'status-error' : type === 'success' ? 'status-success' : '';
+    el.innerHTML = msg ? `${spinnerHtml}<span class="${cls}">${msg}</span>` : '';
+  }
+
+  function copySlide() {
+    const s = slides[currentIdx];
+    if (!s) return;
+    let text = s.title + '\n\n';
+    if (s.subtitle) text += s.subtitle + '\n';
+    if (s.body) text += s.body + '\n';
+    if (s.bullets) text += s.bullets.map(b => '• ' + b).join('\n');
+    if (s.stats) text += s.stats.map(st => `${st.value}: ${st.label}`).join('\n');
+    navigator.clipboard.writeText(text).then(() => setStatus('success', '✓ Copied to clipboard')).catch(() => {});
+    setTimeout(() => setStatus('', ''), 2000);
+  }
+
+  async function openExpand() {
+    const s = slides[currentIdx];
+    if (!s) return;
+    document.getElementById('modalTitle').textContent = s.title;
+    document.getElementById('modalContent').innerHTML = `<div class="modal-loading"><div class="spinner"></div> Expanding with Groq...</div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+
+    let content = s.title;
+    if (s.subtitle) content += '\n' + s.subtitle;
+    if (s.body) content += '\n' + s.body;
+    if (s.bullets) content += '\n' + s.bullets.join('\n');
+
+    try {
+      const res = await fetch('/api/expand', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slideTitle: s.title, slideContent: content, presentationTopic })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to expand');
+      document.getElementById('modalContent').textContent = json.content;
+    } catch (err) {
+      document.getElementById('modalContent').innerHTML = `<span class="status-error">${err.message}</span>`;
+    }
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+  }
+  function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function exportAll() {
+    if (!slides.length) return;
+    let text = `# ${presentationTitle}\n\n`;
+    slides.forEach((s, i) => {
+      text += `---\n## Slide ${i + 1}: ${s.title}\n`;
+      if (s.subtitle) text += `_${s.subtitle}_\n\n`;
+      if (s.body) text += s.body + '\n\n';
+      if (s.bullets) text += s.bullets.map(b => '- ' + b).join('\n') + '\n\n';
+      if (s.stats) text += s.stats.map(st => `**${st.value}** — ${st.label}`).join('\n') + '\n\n';
+      if (s.left) {
+        text += `**${s.left.heading}**\n` + (s.left.points || []).map(p => '- ' + p).join('\n') + '\n\n';
+        text += `**${s.right.heading}**\n` + (s.right.points || []).map(p => '- ' + p).join('\n') + '\n\n';
+      }
+    });
+    const blob = new Blob([text], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${presentationTitle.replace(/\s+/g, '_')}.md`;
+    a.click();
+  }
+
+  document.getElementById('topicInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generate();
+  });
+
+  // Check server health on load
+  fetch('/api/health').then(r => r.json()).then(d => {
+    if (!d.groqConfigured) setStatus('error', '⚠ GROQ_API_KEY not set in .env');
+  }).catch(() => {});
+</script>
+</body>
+</html>
